@@ -179,15 +179,7 @@ export function createGasTestRuntime() {
     __coverage__: sharedCoverage,
 
     SpreadsheetApp: {
-      getActive: () => spreadsheet,
-
-      openById: (id) => {
-        if (id !== "TEST_SPREADSHEET_ID") {
-          throw new Error("Spreadsheet ID incorrecto.");
-        }
-
-        return spreadsheet;
-      }
+      getActive: () => spreadsheet
     },
 
     PropertiesService: {
