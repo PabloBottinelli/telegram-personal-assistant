@@ -1,7 +1,11 @@
 function getSheet_(sheetName) {
-  const ss = SpreadsheetApp.getActive();
+  if (!SPREADSHEET_ID) {
+    throw new Error("No se configuró el ID de Google Sheets.");
+  }
 
-  let sh = ss.getSheetByName(sheetName);
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+  const sh = ss.getSheetByName(sheetName);
 
   if (!sh) {
     throw new Error(`La hoja "${sheetName}" no existe.`);
