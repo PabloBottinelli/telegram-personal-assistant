@@ -19,6 +19,17 @@ function isAuthorized_(update) {
 }
 
 function handleIncomingUpdate_(update) {
+  if (update.type === "callback") {
+    handleMenuCallback_(update);
+    return;
+  }
+
+  if (isMenuCommand_(update.text)) {
+    clearStateForMenu_(update.chatId);
+    showBotMenu_("main", update.chatId);
+    return;
+  }
+
   if (isCancelMessage_(update.text)) {
     cancelCurrentState_(update.chatId);
     return;
@@ -37,4 +48,3 @@ function handleIncomingUpdate_(update) {
 function isCancelMessage_(text) {
   return String(text || "").toUpperCase() === "CANCELAR";
 }
-

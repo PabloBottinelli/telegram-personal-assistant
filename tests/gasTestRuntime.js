@@ -13,6 +13,7 @@ const FILES_TO_LOAD = [
   "config/env.example.js",
   "config/sheets.js",
   "config/commands.js",
+  "config/menus.js",
 
   "domain/items/itemFormatter.js",
   "domain/items/itemRepository.js",
@@ -134,6 +135,7 @@ const FILES_TO_LOAD = [
   "shared/listing.js",
 
   "app/states.js",
+  "app/menuRouter.js",
   "app/commandRouter.js",
   "app/errorHandler.js",
   "app/main.js",
