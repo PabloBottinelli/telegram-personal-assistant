@@ -110,6 +110,7 @@ const FILES_TO_LOAD = [
   "domain/expenses/expenseValidator.js",
   "domain/expenses/expenseFlow.js",
   "domain/expenses/expenseFormatter.js",
+  "domain/expenses/expenseForm.js",
 
   "domain/incomes/incomeCommand.js",
   "domain/incomes/incomeMapper.js",
@@ -141,7 +142,7 @@ const FILES_TO_LOAD = [
   "app/main.js",
   "app/stateRouter.js",
   "app/updateParser.js",
-  "app/commandHelpers.js"
+  "app/commandHelpers.js",
 ];
 
 const SOURCE_CACHE = new Map();

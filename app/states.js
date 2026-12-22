@@ -82,5 +82,9 @@ function getStateHandlers_() {
       WAITING_DEBTOR: DebtorFlow.handleEditDebtorStep,
       WAITING_NEW_NAME: DebtorFlow.handleNameStep
     },
+
+    EXPENSE_FORM: {
+      EDITING: handleExpenseFormText_
+    },
   };
 }

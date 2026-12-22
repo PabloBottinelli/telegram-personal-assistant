@@ -33,6 +33,12 @@ function isConfiguredMenuCallback_(data) {
 
 function handleMenuCallback_(update) {
   const data = String(update.data || "");
+
+  if (data.startsWith("expense:")) {
+    handleExpenseFormCallback_(update);
+    return;
+  }
+  
   const allowed = isConfiguredMenuCallback_(data);
 
   answerTelegramCallback_(update.callbackId, allowed ? "" : "Opción no disponible.");

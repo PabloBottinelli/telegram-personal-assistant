@@ -24,7 +24,7 @@ const BOT_MENUS = {
         { text: "📋 Ingresos", callback_data: "cmd:INGRESOS" }
       ],
       [
-        { text: "➕ Nuevo gasto", callback_data: "help:GASTO" },
+        { text: "➕ Nuevo gasto", callback_data: "expense:start" },
         { text: "➕ Nuevo ingreso", callback_data: "help:INGRESO" }
       ],
       [{ text: "⬅️ Menú principal", callback_data: "menu:main" }]

@@ -40,7 +40,7 @@ describe("Commands", () => {
     const COMMANDS = testUtils.getGlobal(app, "COMMANDS");
 
     for (const [commandName, command] of Object.entries(COMMANDS)) {
-      const invalidLength = command.validLengths.includes(1) ? 2 : 1;
+      const invalidLength = Math.max(...command.validLengths) + 1;
 
       const messageParts = [
         commandName,
@@ -60,6 +60,30 @@ describe("Commands", () => {
         msg,
         `El comando ${commandName} no mostró su formato`
       ).toContain(command.format_indication);
+    }
+  });
+
+  test("rechaza números de página inválidos sin lanzar excepciones", () => {
+    const app = createGasTestRuntime();
+
+    const commands = [
+      "GASTOS",
+      "INGRESOS",
+      "GASTOS TC",
+      "PAGOS"
+    ];
+
+    for (const command of commands) {
+      app.sendMessage(`${command}\nextra`);
+
+      const msg = app.lastMessage();
+
+      expect(
+        msg,
+        `El comando ${command} no validó correctamente la página`
+      ).toContain("El número ingresado es inválido.");
+
+      expect(msg).not.toContain("Hubo un error:");
     }
   });
 });

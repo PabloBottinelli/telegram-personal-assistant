@@ -53,14 +53,40 @@ describe("Interfaz de menús", () => {
     expect(edited.payload.text).toContain("Tarjetas");
   });
 
-  test("los botones de ayuda muestran el formato existente", () => {
+  test("el botón Nuevo gasto abre el formulario interactivo", () => {
     const app = createGasTestRuntime();
     const requests = observeTelegramRequests(app);
 
-    sendCallback(app, "help:GASTO");
+    sendCallback(app, "expense:start");
 
-    const message = requests.find(r => r.url.endsWith("/sendMessage"));
-    expect(message.payload.text).toContain("Para registrar un gasto");
+    const message = requests.find(r =>
+      r.url.endsWith("/editMessageText")
+    );
+
+    expect(message).toBeDefined();
+    expect(message.payload.text).toContain("NUEVO GASTO");
+
+    const keyboard = JSON.parse(message.payload.reply_markup);
+
+    expect(
+      keyboard.inline_keyboard.flat().some(
+        button => button.callback_data === "expense:input"
+      )
+    ).toBe(false);
+
+    expect(
+      keyboard.inline_keyboard.flat().some(
+        button => button.callback_data === "expense:cancel"
+      )
+    ).toBe(true);
+
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+    const loadState = testUtils.getGlobal(app, "loadState_");
+
+    const state = loadState(chatId);
+
+    expect(state.flow).toBe("EXPENSE_FORM");
+    expect(state.step).toBe("EDITING");
   });
 
   test("un botón de consulta ejecuta el comando sin crear registros", () => {
