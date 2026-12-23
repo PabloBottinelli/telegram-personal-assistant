@@ -3,10 +3,15 @@ function startExpenseForm_(chatId, messageId) {
     flow: "EXPENSE_FORM",
     step: "EDITING",
     messageId,
+
+    view: "summary",
     awaitingInput: true,
+    inputField: "basic",
+
     data: {
       monto: null,
-      detalle: ""
+      detalle: "",
+      metodo: ""
     }
   };
 
@@ -15,7 +20,7 @@ function startExpenseForm_(chatId, messageId) {
 }
 
 function renderExpenseForm_(chatId, state) {
-  const { monto, detalle } = state.data;
+  const { monto, detalle, metodo } = state.data;
 
   const hasBasicData = monto !== null && Boolean(detalle);
 
@@ -24,36 +29,79 @@ function renderExpenseForm_(chatId, state) {
     "",
     `💰 Monto: ${monto ?? "Pendiente"}`,
     `📝 Detalle: ${detalle || "Pendiente"}`,
-    "💳 Medio: Pendiente",
+    `💳 Medio: ${metodo || "Pendiente"}`,
     "🏷️ Categoría: Pendiente",
-    "",
-    state.awaitingInput
-      ? "✍️ Escribí el monto y el detalle separados por ;\n\nEjemplo: 12500; Supermercado"
-      : "✅ Monto y detalle cargados."
-  ].join("\n");
+    ""
+  ];
 
   const buttons = [];
 
-  if (hasBasicData && !state.awaitingInput) {
+  if (state.view === "methods") {
+    text.push("Seleccioná el medio de pago:");
+
+    buttons.push(
+      [
+        {
+          text: "💵 Efectivo",
+          callback_data: "expense:method:cash"
+        },
+        {
+          text: "🏦 Transferencia",
+          callback_data: "expense:method:transfer"
+        }
+      ],
+      [
+        {
+          text: "✏️ Otro",
+          callback_data: "expense:method:other"
+        }
+      ],
+      [
+        {
+          text: "⬅️ Volver",
+          callback_data: "expense:back"
+        }
+      ]
+    );
+  } else {
+    if (state.awaitingInput) {
+      text.push(
+        state.inputField === "method"
+          ? "✍️ Escribí el medio de pago."
+          : "✍️ Escribí monto; detalle\nEjemplo: 12500; Supermercado"
+      );
+    }
+
+    if (hasBasicData && !state.awaitingInput) {
+      buttons.push([
+        {
+          text: "✏️ Editar monto y detalle",
+          callback_data: "expense:input"
+        }
+      ]);
+    }
+
     buttons.push([
       {
-        text: "✏️ Editar monto y detalle",
-        callback_data: "expense:input"
+        text: metodo
+          ? "💳 Cambiar medio de pago"
+          : "💳 Medio de pago",
+        callback_data: "expense:methods"
+      }
+    ]);
+
+    buttons.push([
+      {
+        text: "❌ Cancelar",
+        callback_data: "expense:cancel"
       }
     ]);
   }
 
-  buttons.push([
-    {
-      text: "❌ Cancelar",
-      callback_data: "expense:cancel"
-    }
-  ]);
-
   editTelegramMessage_(
     chatId,
     state.messageId,
-    text,
+    text.join("\n"),
     { inline_keyboard: buttons }
   );
 }
@@ -61,91 +109,155 @@ function renderExpenseForm_(chatId, state) {
 function handleExpenseFormCallback_(update) {
   const { chatId, messageId, callbackId } = update;
 
-  const action = String(update.data || "").slice("expense:".length);
-
-  const validActions = ["start", "input", "cancel"];
-
-  if (!validActions.includes(action)) {
-    answerTelegramCallback_(callbackId, "Opción no disponible.");
-    return;
-  }
+  const action = String(update.data || "")
+    .slice("expense:".length);
 
   if (action === "start") {
     answerTelegramCallback_(callbackId);
 
     statesReset(chatId);
     startExpenseForm_(chatId, messageId);
+
     return;
   }
 
   const state = loadState_(chatId);
 
   if (!state || state.flow !== "EXPENSE_FORM" || String(state.messageId) !== String(messageId)) {
-    answerTelegramCallback_(callbackId, "Este formulario ya no está activo.");
+    answerTelegramCallback_(callbackId,"Este formulario ya no está activo.");
+    return;
+  }
+
+  const methods = {
+    cash: "Efectivo",
+    transfer: "Transferencia"
+  };
+
+  const validActions = [
+    "cancel",
+    "input",
+    "methods",
+    "back",
+    "method:other",
+    ...Object.keys(methods).map(key => `method:${key}`)
+  ];
+
+  if (!validActions.includes(action)) {
+    answerTelegramCallback_(callbackId, "Opción no disponible.");
     return;
   }
 
   answerTelegramCallback_(callbackId);
 
-  if (action === "cancel") {
-    statesReset(chatId);
+  switch (action) {
+    case "cancel":
+      statesReset(chatId);
 
-    editTelegramMessage_(
-      chatId,
-      messageId,
-      "❌ Registro cancelado.",
-      {
-        inline_keyboard: [
-          [
+      editTelegramMessage_(
+        chatId,
+        messageId,
+        "❌ Registro cancelado.",
+        {
+          inline_keyboard: [[
             {
               text: "💸 Movimientos",
               callback_data: "menu:movements"
             }
-          ]
-        ]
+          ]]
+        }
+      );
+
+      return;
+
+    case "input":
+      state.view = "summary";
+      state.awaitingInput = true;
+      state.inputField = "basic";
+      break;
+
+    case "methods":
+      state.view = "methods";
+      break;
+
+    case "back":
+      state.view = "summary";
+      break;
+
+    case "method:other":
+      state.view = "summary";
+      state.awaitingInput = true;
+      state.inputField = "method";
+      break;
+
+    default:
+      if (action.startsWith("method:")) {
+        const methodKey = action.slice("method:".length);
+
+        state.data.metodo = methods[methodKey];
+        state.view = "summary";
+
+        const hasBasicData =
+          state.data.monto !== null &&
+          Boolean(state.data.detalle);
+
+        state.awaitingInput = !hasBasicData;
+        state.inputField = "basic";
       }
-    );
-
-    return;
   }
 
-  if (action === "input") {
-    if (state.awaitingInput) return;
-
-    state.awaitingInput = true;
-
-    saveState_(chatId, state);
-    renderExpenseForm_(chatId, state);
-  }
+  saveState_(chatId, state);
+  renderExpenseForm_(chatId, state);
 }
 
 function handleExpenseFormText_(chatId, message, state) {
-  const text = String(message || "").trim();
-
-  const separatorIndex = text.indexOf(";");
-
-  if (separatorIndex === -1) {
-    sendTelegram("⚠️ Formato incorrecto. Escribí: monto; detalle");
+  if (!state.awaitingInput) {
+    sendTelegram("Seleccioná una opción del formulario para continuar.");
     return;
   }
 
-  const amountText = text.slice(0, separatorIndex).trim();
-
-  const detailText = text.slice(separatorIndex + 1).trim();
-
+  const text = String(message || "").trim();
   const errors = [];
 
-  const monto = validateAmountInput(amountText, errors);
-  const detalle = validateDetailInput(detailText, errors);
+  if (state.inputField === "method") {
+    const metodo = validateMethodInput(text, errors);
+
+    if (errors.length === 0) {
+      state.data.metodo = metodo;
+    }
+  } else {
+    const separatorIndex = text.indexOf(";");
+
+    if (separatorIndex === -1) {
+      sendTelegram("⚠️ Formato incorrecto. Escribí: monto; detalle");
+      return;
+    }
+
+    const amountText = text.slice(0, separatorIndex).trim();
+    const detailText = text.slice(separatorIndex + 1).trim();
+
+    const monto = validateAmountInput(amountText, errors);
+    const detalle = validateDetailInput(detailText, errors);
+
+    if (errors.length === 0) {
+      state.data.monto = monto;
+      state.data.detalle = detalle;
+    }
+  }
 
   if (errors.length > 0) {
-    sendTelegram(MSG_ERRORS.ERRORES_PREFIX + errors.join("\n"));
+    sendTelegram(
+      MSG_ERRORS.ERRORES_PREFIX + errors.join("\n")
+    );
     return;
   }
 
-  state.data.monto = monto;
-  state.data.detalle = detalle;
-  state.awaitingInput = false;
+  const hasBasicData =
+    state.data.monto !== null &&
+    Boolean(state.data.detalle);
+
+  state.awaitingInput = !hasBasicData;
+  state.inputField = "basic";
+  state.view = "summary";
 
   saveState_(chatId, state);
   renderExpenseForm_(chatId, state);

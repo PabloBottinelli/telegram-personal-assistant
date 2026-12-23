@@ -123,4 +123,44 @@ describe("Interfaz de menús", () => {
     expect(app.messages().join("\n")).toContain("Se canceló la operación");
     expect(app.lastMessage()).toContain("Asistente personal");
   });
+
+  test("permite seleccionar el medio de pago mediante botones", () => {
+    const app = createGasTestRuntime();
+
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+    const loadState = testUtils.getGlobal(app, "loadState_");
+
+    sendCallback(app, "expense:start");
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:cash");
+
+    const state = loadState(chatId);
+
+    expect(state.data.metodo).toBe("Efectivo");
+    expect(state.view).toBe("summary");
+    expect(state.awaitingInput).toBe(true);
+  });
+
+  test("permite cambiar el medio de pago sin perder los datos", () => {
+    const app = createGasTestRuntime();
+
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+    const loadState = testUtils.getGlobal(app, "loadState_");
+
+    sendCallback(app, "expense:start");
+
+    app.sendMessage("12500; Supermercado");
+
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:cash");
+
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:transfer");
+
+    const state = loadState(chatId);
+
+    expect(state.data.monto).toBe(12500);
+    expect(state.data.detalle).toBe("Supermercado");
+    expect(state.data.metodo).toBe("Transferencia");
+  });
 });
