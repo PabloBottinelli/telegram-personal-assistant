@@ -5,12 +5,12 @@ var CreditCardExpenseFormatter = {
 
     formatTransaction(expense) {
         return [
-            `Fecha: ${dateToStringDM_(expense.fecha)}` +
-            `Medio: ${String(expense.medio)}` +
-            `Moneda: ${String(expense.moneda)}` +
-            `Monto: ${fmtMoney_(expense.moneda, expense.monto)}` +
-            `Cuotas: ${String(expense.cuotas)}` +
-            `CuotasRestantes: ${String(expense.cuotasRestantes)}` +
+            `Fecha: ${dateToStringDM_(expense.fecha)}`,
+            `Medio: ${String(expense.medio)}`,
+            `Moneda: ${String(expense.moneda)}`,
+            `Monto: ${fmtMoney_(expense.moneda, expense.monto)}`,
+            `Cuotas: ${String(expense.cuotas)}`,
+            `CuotasRestantes: ${String(expense.cuotasRestantes)}`,
             `Detalle: ${String(expense.detalle)}`
         ].join("\n")
     }

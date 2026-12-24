@@ -18,9 +18,9 @@ var DebtPaymentFormatter = {
 
     formatTransaction(debtPayment) {
         return [
-            `Fecha: ${dateToStringDM_(debtPayment.fecha)}` +
-            `Deudor: ${String(debtPayment.deudor)}` +
-            `Moneda: ${String(debtPayment.moneda)}` +
+            `Fecha: ${dateToStringDM_(debtPayment.fecha)}`,
+            `Deudor: ${String(debtPayment.deudor)}`,
+            `Moneda: ${String(debtPayment.moneda)}`,
             `Monto: ${fmtMoney_(debtPayment.moneda, debtPayment.monto)}`
         ].join("\n")
     }

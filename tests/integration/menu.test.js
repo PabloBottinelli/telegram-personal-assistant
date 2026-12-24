@@ -163,4 +163,140 @@ describe("Interfaz de menús", () => {
     expect(state.data.detalle).toBe("Supermercado");
     expect(state.data.metodo).toBe("Transferencia");
   });
+
+  test("selecciona una categoría sin perder los datos del gasto", () => {
+    const app = createGasTestRuntime();
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+    const categoriesSheet = testUtils.getGlobal(app, "SHEET_CATEGORIAS");
+
+    app.appendRows(categoriesSheet.name, [
+      ["Supermercado", "CAT-1"],
+      ["Transporte", "CAT-2"]
+    ]);
+
+    sendCallback(app, "expense:start");
+    app.sendMessage("12500; Compra semanal");
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:cash");
+    sendCallback(app, "expense:categories");
+    sendCallback(app, "expense:category:0");
+
+    const state = testUtils.getGlobal(app, "loadState_")(chatId);
+
+    expect(state.data.monto).toBe(12500);
+    expect(state.data.detalle).toBe("Compra semanal");
+    expect(state.data.metodo).toBe("Efectivo");
+    expect(state.data.categoria).toBe("Supermercado");
+    expect(state.view).toBe("summary");
+  });
+
+  test("muestra el botón Guardar recién cuando se completan todos los campos", () => {
+    const app = createGasTestRuntime();
+    const requests = observeTelegramRequests(app);
+    testUtils.seedCategorias(app);
+
+    const hasSaveButton = () => {
+      const edits = requests.filter(r => r.url.endsWith("/editMessageText"));
+      const last = edits[edits.length - 1];
+      const keyboard = JSON.parse(last.payload.reply_markup);
+      return keyboard.inline_keyboard.flat().some(b => b.callback_data === "expense:save");
+    };
+
+    sendCallback(app, "expense:start");
+    expect(hasSaveButton()).toBe(false);
+
+    app.sendMessage("12500; Compra semanal");
+    expect(hasSaveButton()).toBe(false);
+
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:cash");
+    expect(hasSaveButton()).toBe(false);
+
+    sendCallback(app, "expense:categories");
+    sendCallback(app, "expense:category:0");
+    expect(hasSaveButton()).toBe(true);
+  });
+
+  test("guarda un gasto desde el menú, limpia el estado y evita duplicados", () => {
+    const app = createGasTestRuntime();
+    const requests = observeTelegramRequests(app);
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+    testUtils.seedCategorias(app);
+
+    sendCallback(app, "expense:start");
+    app.sendMessage("12500; Compra semanal");
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:cash");
+    sendCallback(app, "expense:categories");
+    sendCallback(app, "expense:category:0");
+
+    sendCallback(app, "expense:save");
+
+    const gastos = testUtils.sheetObjects(app, "SHEET_GASTOS");
+    expect(gastos).toHaveLength(1);
+    expect(gastos[0]["Fecha"]).toBeInstanceOf(Date);
+    expect(gastos[0]["Categoría"]).toBe("Super");
+    expect(gastos[0]["Medio de pago"]).toBe("Efectivo");
+    expect(gastos[0]["Monto"]).toBe(12500);
+    expect(gastos[0]["Moneda"]).toBe("ARS");
+    expect(gastos[0]["Ahorro"]).toBe(0);
+    expect(gastos[0]["Detalle"]).toBe("Compra semanal");
+    expect(gastos[0]["Tipo"]).toBe("-");
+    expect(gastos[0]["Reintegrado?"]).toBe(true);
+    expect(gastos[0]["ID"]).toMatch(/^GAS-/);
+
+    expect(testUtils.getGlobal(app, "loadState_")(chatId)).toBeNull();
+
+    const edits = requests.filter(r => r.url.endsWith("/editMessageText"));
+    const finalEdit = edits[edits.length - 1];
+    expect(finalEdit.payload.text).toContain("Gasto registrado");
+    const keyboard = JSON.parse(finalEdit.payload.reply_markup);
+    expect(keyboard.inline_keyboard.flat().some(b => b.callback_data === "expense:save")).toBe(false);
+
+    // Segundo toque no duplica
+    sendCallback(app, "expense:save");
+    expect(testUtils.sheetObjects(app, "SHEET_GASTOS")).toHaveLength(1);
+  });
+
+  test("si se presiona Guardar con datos incompletos, no guarda ni limpia el estado", () => {
+    const app = createGasTestRuntime();
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+
+    sendCallback(app, "expense:start");
+    app.sendMessage("12500; Compra semanal");
+    sendCallback(app, "expense:save");
+
+    expect(testUtils.sheetObjects(app, "SHEET_GASTOS")).toHaveLength(0);
+    expect(testUtils.getGlobal(app, "loadState_")(chatId)).not.toBeNull();
+  });
+
+  test("si la categoría es Ajeno, al guardar pide deudor y crea deuda vinculada", () => {
+    const app = createGasTestRuntime();
+    const chatId = testUtils.getGlobal(app, "TELEGRAM_CHAT_ID");
+    testUtils.seedCategorias(app);
+    testUtils.seedDeudores(app);
+
+    sendCallback(app, "expense:start");
+    app.sendMessage("12500; Compra para Juan");
+    sendCallback(app, "expense:methods");
+    sendCallback(app, "expense:method:cash");
+    sendCallback(app, "expense:categories");
+    // En expenses.test.js "Ajeno" es la 2da categoría de seedCategorias (índice 1)
+    sendCallback(app, "expense:category:1");
+    sendCallback(app, "expense:save");
+
+    const state = testUtils.getGlobal(app, "loadState_")(chatId);
+    expect(state.flow).toBe("CREATE_EXPENSE");
+    expect(state.step).toBe("WAITING_DEBTOR");
+
+    app.sendMessage("2");
+
+    const gastos = testUtils.sheetObjects(app, "SHEET_GASTOS");
+    const deudas = testUtils.sheetObjects(app, "SHEET_DEUDAS");
+    expect(gastos).toHaveLength(1);
+    expect(deudas).toHaveLength(1);
+    expect(gastos[0]["Categoría"]).toBe("Ajeno");
+    expect(deudas[0]["Deudor"]).toBe("Juan");
+    expect(deudas[0]["Gasto ID"]).toBe(gastos[0]["ID"]);
+  });
 });

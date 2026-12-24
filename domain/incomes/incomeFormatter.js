@@ -5,10 +5,10 @@ var IncomeFormatter = {
 
     formatTransaction(income) {
         return [
-            `Fecha: ${dateToStringDM_(income.fecha)}` +
-            `Monto: ${fmtMoney_(income.moneda, income.monto)}` +
-            `Moneda: ${String(income.moneda)}` +
-            `Categoría: ${String(income.categoria)}` +
+            `Fecha: ${dateToStringDM_(income.fecha)}`,
+            `Monto: ${fmtMoney_(income.moneda, income.monto)}`,
+            `Moneda: ${String(income.moneda)}`,
+            `Categoría: ${String(income.categoria)}`,
             `Descripción: ${String(income.descripcion)}`
         ].join("\n")
     }
