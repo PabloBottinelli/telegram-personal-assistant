@@ -40,7 +40,7 @@ describe("Commands", () => {
     const COMMANDS = testUtils.getGlobal(app, "COMMANDS");
 
     for (const [commandName, command] of Object.entries(COMMANDS)) {
-      const invalidLength = command.validLengths.includes(1) ? 2 : 1;
+      const invalidLength = Math.max(...command.validLengths) + 1;
 
       const messageParts = [
         commandName,

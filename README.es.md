@@ -7,11 +7,17 @@
   <img src="assets/telegram-personal-assistant-banner.png" alt="Telegram Personal Assistant Banner" width="100%">
 </p>
 
-![Status](https://img.shields.io/badge/STATUS-EN%20DESARROLLO-4C9A2A)
+![Status](https://img.shields.io/badge/STATUS-COMPLETADO-4C9A2A)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000)
 ![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?logo=googleappsscript&logoColor=white)
 ![Telegram](https://img.shields.io/badge/Telegram-Bot-26A5E4?logo=telegram&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest&logoColor=white)
+
+# Versión 1 — Completada
+
+Desarrollé esta versión con Google Apps Script, Google Sheets y Telegram. Actualmente la utilizo para gestionar mis finanzas personales, crear recordatorios y realizar un seguimiento de mis tarjetas de crédito.
+
+Decidí continuar el proyecto con una nueva arquitectura y otras tecnologías. El desarrollo de la segunda versión continúa en [Telegram Personal Assistant V2](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
 
 # Descripción 
 
@@ -29,9 +35,9 @@ Telegram permite disponer de una interfaz accesible desde cualquier dispositivo 
 
 Para los módulos de finanzas y recordatorios, Google Sheets ofrece una solución simple, visible y fácilmente editable sin necesidad de mantener infraestructura adicional.
 
-El acceso está encapsulado mediante repositories para reducir el acoplamiento entre la persistencia y las reglas de negocio.
+El acceso está encapsulado mediante repositorios para reducir el acoplamiento entre la persistencia y las reglas de negocio.
 
-# Funcionalidades actuales
+# Funcionalidades
 
 ## Finanzas
 
@@ -80,7 +86,7 @@ Los recordatorios son procesados automáticamente mediante triggers de Google Ap
 
 ## Promociones bancarias
 
-El asistente permite buscar descuentos y beneficios bancarios directamente desde Telegram mediante una integración con [Promociones Bancarias](https://github.com/PabloBottinelli/promociones-bancarias), un proyecto independiente que estoy desarrollando en Python.
+El asistente permite buscar descuentos y beneficios bancarios directamente desde Telegram mediante una integración con [Promociones Bancarias](https://github.com/PabloBottinelli/promociones-bancarias), un proyecto independiente desarrollado en Python.
 
 El sistema recopila y normaliza promociones de diferentes bancos argentinos, almacena la información en Supabase y la actualiza mediante procesos automatizados.
 
@@ -154,39 +160,26 @@ Ejemplo de registro de un ingreso y consulta posterior de la información almace
 
 # Testing
 
-El proyecto utiliza **Vitest** y un entorno simulado de Google Sheets para poder probar la lógica localmente sin depender de una hoja real.
+El proyecto utiliza **Vitest** y un entorno simulado de Google Apps Script y Google Sheets para ejecutar pruebas locales sin depender de hojas reales.
 
-La suite cubre todas las funcionalidades principales, aunque todavía queda mejorar la cobertura y reducir la dependencia de valores hardcodeados y condiciones variables —como la fecha actual— que pueden volver algunos tests frágiles con el tiempo.
+La suite incluye pruebas unitarias y de integración para las funcionalidades principales del asistente.
 
-El proyecto incluye herramientas para generar reportes de cobertura:
+[![Statements](https://img.shields.io/badge/Statements-93.04%25-brightgreen)]()
+[![Branches](https://img.shields.io/badge/Branches-75.66%25-yellow)]()
+[![Functions](https://img.shields.io/badge/Functions-98.39%25-brightgreen)]()
+[![Lines](https://img.shields.io/badge/Lines-94.99%25-brightgreen)]()
 
-![Statements](https://img.shields.io/badge/Statements-92.03%25-brightgreen)
-![Branches](https://img.shields.io/badge/Branches-74.38%25-yellow)
-![Functions](https://img.shields.io/badge/Functions-96.75%25-brightgreen)
-![Lines](https://img.shields.io/badge/Lines-94.14%25-brightgreen)
-
-Además existen comandos auxiliares para comparar reportes de cobertura antes y después de realizar modificaciones.
+También incluye herramientas para comparar reportes de cobertura entre modificaciones.
 
 # Evolución del proyecto
 
-La idea original era desarrollar una aplicación de gestión financiera con una interfaz gráfica propia. Sin embargo, rápidamente me di cuenta de que estaba dedicando demasiado tiempo al diseño de la interfaz y no tanto al desarrollo de las funcionalidades que realmente quería usar.
+La idea original era desarrollar una aplicación de gestión financiera con una interfaz gráfica propia. Durante el desarrollo decidí utilizar Telegram como interfaz para reducir el tiempo dedicado al frontend y priorizar las funcionalidades que quería utilizar diariamente.
 
-A partir de eso surgió la idea de utilizar Telegram como interfaz, lo que me permitió concentrarme en la lógica y las automatizaciones, implementar nuevas herramientas más rápido y empezar a utilizar el proyecto desde etapas tempranas.
+La combinación de Telegram y Google Apps Script permitió mantener el asistente disponible sin administrar un servidor propio.
 
-Con el tiempo fui incorporando nuevas funcionalidades financieras, un sistema de recordatorios, tests automatizados y fui pasando a una arquitectura más modular.
+Con el tiempo incorporé recordatorios, consultas de promociones bancarias y pruebas automatizadas. La arquitectura evolucionó hacia una organización modular con responsabilidades separadas.
 
-Así, el proyecto dejó de ser únicamente una herramienta para registrar y administrar gastos y pasó a convertirse en un asistente personal extensible, pensado para integrar distintas herramientas y automatizaciones bajo una misma interfaz.
-
-# Próximas mejoras
-
-- Simplificar la incorporación de nuevos módulos.
-- Mejorar el manejo centralizado de configuración.
-- Ampliar la cobertura de tests.
-- Automatizar verificaciones antes de cada deployment.
-- Mejorar la observabilidad y el manejo de errores.
-- Desacoplar progresivamente funcionalidades que puedan convertirse en servicios independientes.
-- Incorporar nuevas herramientas de visualización de datos.
-- Simplificar la forma de interactuar con el asistente.
+Esta experiencia sirvió como base para diseñar la segunda versión del asistente.
 
 # Autor
 

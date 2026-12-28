@@ -7,50 +7,56 @@
   <img src="assets/telegram-personal-assistant-banner.png" alt="Telegram Personal Assistant Banner" width="100%">
 </p>
 
-![Status](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-4C9A2A)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript\&logoColor=000)
-![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?logo=googleappsscript\&logoColor=white)
-![Telegram](https://img.shields.io/badge/Telegram-Bot-26A5E4?logo=telegram\&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest\&logoColor=white)
+![Status](https://img.shields.io/badge/STATUS-COMPLETED-4C9A2A)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000)
+![Google Apps Script](https://img.shields.io/badge/Google%20Apps%20Script-4285F4?logo=googleappsscript&logoColor=white)
+![Telegram](https://img.shields.io/badge/Telegram-Bot-26A5E4?logo=telegram&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest&logoColor=white)
+
+# Version 1 — Completed
+
+I developed this version using Google Apps Script, Google Sheets and Telegram. I currently use it to manage my personal finances, create reminders and keep track of my credit cards.
+
+I decided to continue the project with a new architecture and different technologies. Development of the second version continues in [Telegram Personal Assistant V2](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
 
 # Description
 
-A personal assistant controlled through Telegram that integrates various modules and everyday tools to simplify data entry and automate workflows, providing a single, easy-to-use interface.
+A personal assistant controlled through Telegram that integrates various modules and tools I use daily to simplify data entry and automate workflows, providing a single, easy-to-use interface.
 
-It currently includes personal finance management tools, a reminder system, and a banking promotions search module integrated with a separate project. The architecture is designed to support the gradual addition of new features without concentrating all the logic in a single module.
+It currently includes personal finance management tools, a reminder system and a banking promotions search module integrated with a separate project. The architecture is designed to support the gradual addition of new features without concentrating all business logic in a single module.
 
 # Design Decisions
 
 ## Telegram as the Interface
 
-Telegram provides an interface accessible from any device without the need to develop and maintain a separate frontend. This allows me to focus development efforts on the assistant's features and utilities rather than on building a user interface.
+Telegram provides an interface accessible from any device without requiring the development and maintenance of a separate frontend. This allows me to focus my development time on the assistant's tools and features.
 
-## Google Sheets as Data Storage
+## Google Sheets for Data Storage
 
-For the finance and reminder modules, Google Sheets provides a simple, transparent, and easily editable storage solution without requiring additional infrastructure.
+For the finance and reminder modules, Google Sheets provides a simple, transparent and easily editable storage solution without requiring additional infrastructure.
 
-Data access is encapsulated through repositories to reduce coupling between the persistence layer and business logic.
+Data access is encapsulated through repositories to reduce coupling between persistence and business logic.
 
-# Current Features
+# Features
 
 ## Personal Finance
 
-The finance module allows users to manage different aspects of their personal finances directly through Telegram.
+The finance module allows me to manage different aspects of my personal finances directly from Telegram.
 
-Its main features include:
+Its features include
 
-* **Expense and income tracking:** Records details such as date, amount, category, description, and any applicable discount or cashback. It also allows tracking cashback payments that are credited after the purchase.
-* **Credit card expense tracking:** Records the card used and the number of installments, which are then used to generate credit card statements.
-* **Credit card management:** Tracks cards, statement closing dates, and payment due dates.
-* **Credit card statements:** Calculates the amounts due for each credit card.
-* **Debt management:** Tracks debts, money owed by others, and debt repayments.
-* **Monthly summaries:** Provides monthly expense and income totals.
-* **Quick-entry formats:** Simplifies the registration of frequent transactions.
-* **Automated notifications:** Sends alerts for relevant events, such as credit card statement closing dates and payment deadlines.
+- **Expense and income tracking:** Records details such as date, amount, category, description and any refund or discount. This also allows tracking refunds credited after the original purchase.
+- **Credit card expense tracking:** Records the card used and the number of installments, which are later used to generate statements for each card.
+- **Credit card management:** Manages cards, statement closing dates and payment due dates.
+- **Credit card statements:** Calculates how much needs to be paid for each card.
+- **Debt management:** Tracks debts, debtors and repayments to keep a record of money I owe or am owed.
+- **Monthly totals:** Calculates monthly expenses and income.
+- **Quick-entry formats:** Simplifies the registration of frequent transactions.
+- **Automatic notifications:** Sends alerts for relevant events, such as credit card closing and payment due dates.
 
 Some operations use multi-step conversational flows to request only the information needed at each stage.
 
-For example:
+For example
 
 ```text
 Create income -> Select category -> Save
@@ -58,45 +64,45 @@ Create income -> Select category -> Save
 
 ### Transaction Dates
 
-Expenses, credit card purchases, and income accept dates in `dd/mm` format (the year is omitted for convenience). The year is selected using the occurrence of the month closest to the current month, in either the past or the future.
+Expenses, credit card purchases and income accept dates in `dd/mm` format. The year is omitted for convenience and determined by selecting the occurrence of the month closest to the current month, either in the past or the future.
 
-For example, in January 2026, `31/12` means December 31, 2025.
+For example, in January 2026, `31/12` corresponds to December 31, 2025.
 
-The value `-` uses today's date. Transaction dates are stored at noon in the project's time zone.
+The value `-` uses today's date. Transaction dates are stored at 12:00 PM in the project's configured time zone.
 
 ## Reminders
 
-The assistant allows users to create reminders directly through Telegram by specifying a description, frequency, and time.
+The assistant allows me to create reminders directly from Telegram by specifying a description, frequency and time.
 
-It currently supports several scheduling options:
+It supports several scheduling options
 
-* Weekly.
-* Monthly.
-* Every N days.
-* One-time reminders.
-* Specific days of the week.
+- Weekly.
+- Monthly.
+- Every N days.
+- One-time reminders.
+- Specific days of the week.
 
 Reminders are automatically processed using Google Apps Script triggers and sent through Telegram when scheduled.
 
 ## Banking Promotions
 
-The assistant allows users to search for banking discounts and benefits directly through Telegram by integrating with [Banking Promotions](https://github.com/PabloBottinelli/promociones-bancarias), a separate project I am developing in Python.
+The assistant allows me to search for banking discounts and benefits directly from Telegram through an integration with [Banking Promotions](https://github.com/PabloBottinelli/promociones-bancarias), a separate project developed in Python.
 
-The system collects and normalizes promotions from different Argentine banks, stores the information in Supabase, and keeps it updated through automated processes.
+The system collects and normalizes promotions from different Argentine banks, stores the information in Supabase and keeps it updated through automated processes.
 
 The assistant retrieves this information through the Supabase REST API, using an RPC function to perform keyword-based searches.
 
-Matching promotions are displayed in Telegram with relevant details, including discounts, payment methods, interest-free installments, applicable days, cashback limits, validity periods, and conditions.
+Matching promotions are displayed in Telegram with relevant details, including discounts, payment methods, interest-free installments, applicable days, cashback limits, validity periods and conditions.
 
-For example:
+For example
 
 <p align="left">
-  <img src="assets/demoPromos.png" alt="Banking promotions search example" width="30%">
+  <img src="assets/demoPromos.png" alt="Promotions module example" width="30%">
 </p>
 
 # Architecture
 
-The project has evolved from a procedural implementation into a modular architecture with clearly separated responsibilities.
+The project evolved from a procedural implementation into a modular architecture with clearly separated responsibilities.
 
 ```mermaid
 flowchart LR
@@ -107,21 +113,21 @@ flowchart LR
 
         TR --> PA
         PA --> T2
-    end
+   end
 
-    subgraph Main["<b>Main Flow</b>"]
-      T1["<b>Telegram</b><br>User interface"]
-      W["<b>Webhook / doPost</b><br>Receives messages"]
-      P["<b>Update Parser</b><br>Parses and normalizes updates"]
-      CR["<b>Command Router</b><br>Routes commands"]
-      SR["<b>State Router</b><br>Manages conversational state"]
-      CF["<b>Commands / Flows</b><br>Coordinate operations"]
-      V["<b>Validators</b><br>Validate and normalize inputs"]
-      S["<b>Services</b><br>Business logic"]
-      R["<b>Repositories</b><br>Manage data access"]
-      GS[("<b>Google Sheets</b><br>Data storage")]
-      PS["<b>PromotionsService</b><br>Promotion queries"]
-      SB[("<b>Supabase</b><br>Banking promotions")]
+   subgraph Main["<b>Main Flow</b>"]
+        T1["<b>Telegram</b><br>User interface"]
+        W["<b>Webhook / doPost</b><br>Receives messages"]
+        P["<b>Update Parser</b><br>Interprets and normalizes updates"]
+        CR["<b>Command Router</b><br>Routes commands"]
+        SR["<b>State Router</b><br>Manages conversational state"]
+        CF["<b>Commands / Flows</b><br>Coordinate operations"]
+        V["<b>Validators</b><br>Validate and normalize inputs"]
+        S["<b>Services</b><br>Business logic"]
+        R["<b>Repositories</b><br>Manage data access"]
+        GS[("<b>Google Sheets</b><br>Data storage")]
+        PS["<b>PromotionsService</b><br>Promotions search"]
+        SB[("<b>Supabase</b><br>Banking promotions")]
 
         T1 --> W
         W --> P
@@ -134,16 +140,14 @@ flowchart LR
 
         CF --> V
         V --> S
-
         S --> R
         R --> GS
 
         S --> PS
         PS --> SB
+   end
 
-    end
-
-    Main ~~~ Reminders
+   Main ~~~ Reminders
 ```
 
 # Usage Example
@@ -151,46 +155,33 @@ flowchart LR
 Example of recording an income transaction and subsequently retrieving the stored information.
 
 <p align="center">
-  <img src="assets/demo.gif" width="500" alt="Telegram Personal Assistant demo">
+  <img src="assets/demo.gif" alt="Telegram Personal Assistant demo" width="500">
 </p>
 
 # Testing
 
-The project uses **Vitest** and a simulated Google Sheets environment to test business logic locally without relying on a real spreadsheet.
+The project uses **Vitest** and a simulated Google Apps Script and Google Sheets environment to run tests locally without relying on real spreadsheets.
 
-The test suite covers all major features, although there is still room to improve coverage and reduce dependencies on hardcoded values and variable conditions, such as the current date, which can make some tests fragile over time.
+The test suite includes unit and integration tests for the assistant's main features.
 
-The project includes tools for generating test coverage reports:
+![Statements](https://img.shields.io/badge/Statements-93.04%25-brightgreen)
+![Branches](https://img.shields.io/badge/Branches-75.66%25-yellow)
+![Functions](https://img.shields.io/badge/Functions-98.39%25-brightgreen)
+![Lines](https://img.shields.io/badge/Lines-94.99%25-brightgreen)
 
-![Statements](https://img.shields.io/badge/Statements-92.03%25-brightgreen)
-![Branches](https://img.shields.io/badge/Branches-74.38%25-yellow)
-![Functions](https://img.shields.io/badge/Functions-96.75%25-brightgreen)
-![Lines](https://img.shields.io/badge/Lines-94.14%25-brightgreen)
-
-Additional utility commands are available to compare coverage reports before and after making changes.
+The project also includes tools for comparing coverage reports before and after code changes.
 
 # Project Evolution
 
-The original idea was to develop a personal finance management application with its own graphical interface. However, I quickly realized that I was spending too much time designing the interface rather than developing the features I actually wanted to use.
+The original idea was to develop a personal finance application with its own graphical interface. During development, I decided to use Telegram as the interface to reduce the time spent on frontend development and prioritize the features I wanted to use daily.
 
-This led me to adopt Telegram as the interface, allowing me to focus on business logic and automation, implement new tools faster, and start using the project from its early development stages.
+The combination of Telegram and Google Apps Script made it possible to keep the assistant available without managing a dedicated server.
 
-Over time, I added new financial features, a reminder system, automated tests, and gradually refactored the codebase toward a more modular architecture.
+Over time, I added reminders, banking promotions search and automated tests. The architecture evolved into a modular organization with clearly separated responsibilities.
 
-The project eventually evolved from a simple expense-tracking tool into an extensible personal assistant designed to integrate different utilities, automations, and external services through a single interface.
-
-# Future Improvements
-
-* Simplify the process of adding new modules.
-* Improve centralized configuration management.
-* Expand test coverage.
-* Automate checks before each deployment.
-* Improve observability and error handling.
-* Gradually decouple features that could become independent services.
-* Introduce new data visualization tools.
-* Simplify user interactions with the assistant.
+This experience served as the foundation for designing the second version of the assistant.
 
 # Author
 
 | [<img src="https://github.com/PabloBottinelli.png" width="115"><br><sub>Pablo Bottinelli</sub>](https://github.com/PabloBottinelli) |
-| :---------------------------------------------------------------------------------------------------------------------------------: |
+| :---: |
