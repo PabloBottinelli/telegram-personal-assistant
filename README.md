@@ -17,7 +17,7 @@
 
 I developed this version using Google Apps Script, Google Sheets and Telegram. I currently use it to manage my personal finances, create reminders and keep track of my credit cards.
 
-I decided to continue the project with a new architecture and different technologies. Development of the second version continues in [Telegram Personal Assistant V2](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
+I decided to continue the project with a new architecture and different technologies. Development of the second version continues in [Personal Assistant](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
 
 # Description
 
@@ -170,6 +170,74 @@ The test suite includes unit and integration tests for the assistant's main feat
 ![Lines](https://img.shields.io/badge/Lines-94.99%25-brightgreen)
 
 The project also includes tools for comparing coverage reports before and after code changes.
+
+# Limitations and Lessons Learned
+
+Version 1 allowed me to manage my personal finances through Telegram and
+helped me identify limitations through daily use. As the project grew,
+some of the initial design decisions made new features harder to
+implement and maintain.
+
+## Financial data modeling
+
+The first version uses the "Ajeno" category to identify expenses that
+belong to someone else. This mixes expense classification with
+financial responsibility and makes it difficult to categorize those
+expenses by purpose.
+
+In V2, I plan to separate categories, participants and payment
+responsibility. This will support shared expenses, expenses paid by
+another person and automatic debt creation based on each participant's
+share.
+
+## Discounts and refunds
+
+Discounts and refunds share the same field in V1, making it difficult
+to record both in a single transaction.
+
+V2 will model them independently and track whether a refund has been
+received. For shared expenses, the expected refund will be distributed
+among participants according to their shares.
+
+## Debt and payment management
+
+Debt balances are updated directly in Google Sheets. Some operations,
+such as deleting a debtor, can also modify outstanding balances.
+
+In V2, I want to preserve financial history and separate person
+management from debt settlement. Related changes will use database
+transactions to maintain consistency.
+
+## Credit cards and installments
+
+V1 tracks remaining installments by updating records when a card
+statement closes. This makes historical reconstruction more difficult.
+
+For V2, I plan to improve how purchases, installments and statements
+are related so that past and future obligations can be tracked more
+reliably.
+
+## Interface limitations
+
+Telegram works well for quick entries and notifications. Reviewing,
+filtering and editing large amounts of financial data is less
+convenient through conversational commands.
+
+V2 will retain the Telegram bot and introduce a web interface for
+browsing and managing the same data through a shared backend.
+
+## Storage and architecture
+
+Google Sheets and Apps Script helped me build and use the first version
+with minimal infrastructure. As the application grew, managing
+relationships and coordinating writes across sheets became more complex.
+
+V2 introduces TypeScript, NestJS, PostgreSQL and Prisma to provide
+stronger data modeling, database transactions and a more independent
+backend.
+
+These lessons guide the migration to
+[Personal Assistant](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
 
 # Project Evolution
 
