@@ -17,7 +17,7 @@
 
 Desarrollé esta versión con Google Apps Script, Google Sheets y Telegram. Actualmente la utilizo para gestionar mis finanzas personales, crear recordatorios y realizar un seguimiento de mis tarjetas de crédito.
 
-Decidí continuar el proyecto con una nueva arquitectura y otras tecnologías. El desarrollo de la segunda versión continúa en [Telegram Personal Assistant V2](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
+Decidí continuar el proyecto con una nueva arquitectura y otras tecnologías. El desarrollo de la segunda versión continúa en [Personal Assistant](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
 
 # Descripción 
 
@@ -170,6 +170,81 @@ La suite incluye pruebas unitarias y de integración para las funcionalidades pr
 [![Lines](https://img.shields.io/badge/Lines-94.99%25-brightgreen)]()
 
 También incluye herramientas para comparar reportes de cobertura entre modificaciones.
+
+# Limitaciones y aprendizajes
+
+La primera versión me permitió gestionar mis finanzas personales desde
+Telegram. El uso diario me ayudó a identificar limitaciones en el modelo
+de datos, los flujos de interacción y la arquitectura.
+
+## Modelado de gastos
+
+En V1, la categoría «Ajeno» identifica gastos que pertenecen a otra
+persona. Esto mezcla la categoría del gasto con la responsabilidad
+económica e impide clasificar correctamente esos movimientos como
+comida, transporte u otros conceptos.
+
+En V2 quiero separar las categorías, los participantes y quién realizó
+el pago. Esto permitirá registrar gastos personales, compartidos y gastos
+propios pagados por terceros, generando automáticamente las deudas
+correspondientes.
+
+## Descuentos y reintegros
+
+V1 utiliza un mismo campo para descuentos y reintegros, lo que limita
+la posibilidad de registrar ambos en una misma compra.
+
+En V2 quiero representarlos de forma independiente y registrar si el
+reintegro está pendiente o fue recibido. En gastos compartidos, el
+reintegro esperado se distribuirá según la participación de cada persona
+y se tendrá en cuenta desde el cálculo inicial de las deudas.
+
+## Gestión de deudas y pagos
+
+En V1, los saldos pendientes se actualizan directamente en Google Sheets.
+Algunas operaciones, como eliminar un deudor, también pueden modificar
+sus saldos pendientes y dificultar el seguimiento de las obligaciones.
+
+En V2 quiero conservar el historial de deudas y pagos, admitir pagos
+parciales y separar la gestión de personas de la cancelación de deudas.
+Las operaciones relacionadas utilizarán transacciones de base de datos
+para mantener la consistencia de la información.
+
+## Tarjetas y cuotas
+
+V1 actualiza la cantidad de cuotas restantes al procesar los cierres
+de las tarjetas. Esto dificulta reconstruir el estado de un resumen
+anterior a partir de los datos actuales.
+
+En V2 quiero mejorar la relación entre compras, cuotas y resúmenes para
+facilitar las consultas históricas y las proyecciones de pagos futuros.
+
+## Experiencia de uso
+
+Telegram resulta práctico para registrar movimientos rápidamente y
+recibir notificaciones. A medida que aumentó la cantidad de operaciones,
+los comandos extensos, las listas numeradas y los pasos de confirmación
+se volvieron incómodos para ciertas tareas.
+
+En V2 voy a conservar Telegram para las operaciones rápidas y sumar
+una interfaz web para consultar, filtrar y administrar movimientos desde
+un backend compartido.
+
+## Persistencia y arquitectura
+
+Google Sheets y Google Apps Script me permitieron desarrollar la
+primera versión con poca infraestructura. Con el crecimiento del
+proyecto, coordinar escrituras entre hojas y mantener relaciones entre
+registros se volvió más complejo.
+
+En V2 voy a utilizar TypeScript, NestJS, PostgreSQL y Prisma para
+definir modelos de datos más explícitos, gestionar relaciones y mejorar
+la consistencia de las operaciones.
+
+## Próxima versión
+
+Estos aprendizajes orientan el desarrollo de
+[Personal Assistant](https://github.com/PabloBottinelli/telegram-personal-assistant-v2).
 
 # Evolución del proyecto
 
